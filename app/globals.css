@@ -661,3 +661,128 @@ button,a,input{touch-action:manipulation}
  .store-nav.liquid-nav,.store-nav.liquid-nav a,.product-photo,.product-photo:before,.product-photo img{transition:none}
  .store-nav.liquid-nav:hover,.store-nav.liquid-nav a:hover,.product-card:hover{transform:none}
 }
+
+
+/* MIZIZI — softer editorial product cards and expressive price labels */
+.product-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  gap:clamp(24px,3vw,42px);
+  justify-items:stretch;
+}
+.product-card{
+  width:100%;
+  min-width:0;
+  padding:12px 12px 18px;
+  border:1px solid rgba(105,119,91,.13);
+  border-radius:24px;
+  background:linear-gradient(155deg,rgba(255,255,255,.82),rgba(247,246,239,.74) 62%,rgba(237,239,229,.72));
+  box-shadow:0 8px 28px rgba(38,52,39,.045),inset 0 1px 0 rgba(255,255,255,.96);
+  transition:transform .38s cubic-bezier(.2,.7,.2,1),box-shadow .38s ease,border-color .38s ease;
+}
+.product-card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(182,107,75,.25);
+  box-shadow:0 18px 42px rgba(38,52,39,.105),0 3px 12px rgba(38,52,39,.035),inset 0 1px 0 #fff;
+}
+.product-card:before{
+  top:5%;
+  left:12%;
+  right:12%;
+  height:55%;
+  filter:blur(32px);
+  opacity:.48;
+}
+.product-photo{
+  height:clamp(250px,29vw,380px);
+  border-radius:17px;
+  border:1px solid rgba(255,255,255,.94);
+  background:radial-gradient(ellipse at 50% 38%,#fffdf7 0%,#f1f0e7 54%,#e3e8de 100%);
+  box-shadow:inset 0 1px 0 #fff,0 5px 18px rgba(38,52,39,.055);
+}
+.product-photo img{
+  border-radius:16px;
+}
+.product-meta{
+  margin:17px 3px 0;
+  align-items:center;
+  gap:10px;
+}
+.product-meta>div{min-width:0}
+.product-meta h3{margin-top:7px}
+.product-meta>strong{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  padding:10px 13px;
+  margin:0;
+  border:1px solid rgba(255,255,255,.62);
+  border-radius:999px;
+  background:linear-gradient(135deg,#bd7958 0%,#a85f43 55%,#8e503c 100%);
+  color:#fffaf3;
+  box-shadow:0 5px 13px rgba(150,83,57,.22),inset 0 1px 0 rgba(255,255,255,.3);
+  font-size:12px;
+  line-height:1;
+  letter-spacing:.015em;
+  white-space:nowrap;
+}
+.product-description{
+  margin:8px 3px 12px;
+  min-height:1.65em;
+}
+.add-to-bag{
+  margin:6px 3px 0;
+  width:calc(100% - 6px);
+  border:1px solid rgba(89,102,75,.19);
+  border-radius:999px;
+  padding:13px 16px;
+  background:linear-gradient(135deg,rgba(239,243,234,.9),rgba(255,255,255,.85));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95);
+  font-size:10px;
+  letter-spacing:.11em;
+}
+.add-to-bag:hover:not(:disabled){
+  padding-left:18px;
+  background:linear-gradient(135deg,#f5eee6,#fffaf4);
+  border-color:rgba(182,107,75,.42);
+}
+.product-badge,.stock-badge{
+  top:12px;
+  border-radius:999px;
+  padding:9px 12px;
+}
+.quick-view{
+  left:10px;
+  right:10px;
+  bottom:10px;
+  border-radius:999px;
+  overflow:hidden;
+}
+.product-grid:has(>.product-card:only-child){
+  grid-template-columns:minmax(280px,430px);
+  justify-content:center;
+}
+.product-card:only-child .product-photo{
+  height:clamp(280px,34vw,410px);
+}
+@media(max-width:760px){
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+  .product-card{padding:8px 8px 13px;border-radius:18px}
+  .product-photo{height:clamp(180px,54vw,300px);border-radius:13px}
+  .product-photo img{border-radius:12px}
+  .product-meta{align-items:flex-start;flex-direction:column;margin:12px 2px 0;gap:7px}
+  .product-meta>strong{padding:8px 11px;font-size:11px}
+  .product-meta h3{font-size:17px}
+  .product-description{margin:7px 2px 10px}
+  .add-to-bag{width:100%;margin:4px 0 0;padding:11px 12px;font-size:9px}
+  .product-grid:has(>.product-card:only-child){grid-template-columns:minmax(0, min(100%,430px))}
+}
+@media(max-width:390px){
+  .product-grid{grid-template-columns:minmax(0,1fr)}
+  .product-photo{height:clamp(240px,78vw,340px)}
+  .product-grid:has(>.product-card:only-child){grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  .product-card{transition:none}
+  .product-card:hover{transform:none}
+}
