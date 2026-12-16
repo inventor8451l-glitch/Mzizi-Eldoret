@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ShoppingBag, Menu, X, ArrowUpRight, Search } from "lucide-react";
 
 type Product = {
   id: string; name: string; slug: string; short_description: string | null;
@@ -21,6 +22,7 @@ export default function Storefront() {
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartOpen, setCartOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
@@ -52,6 +54,7 @@ export default function Storefront() {
   const cartItems = products.filter(p => (cart[p.id] ?? 0) > 0);
   const cartCount = Object.values(cart).reduce((sum, n) => sum + n, 0);
   const cartTotal = cartItems.reduce((sum, p) => sum + Number(p.price_kes) * (cart[p.id] ?? 0), 0);
+  const money = (value: number) => "KSh " + value.toLocaleString("en-KE");
   const imageUrl = (path?: string) => path ? createClient().storage.from("mizizi-products").getPublicUrl(path).data.publicUrl : "";
 
   function changeQty(id: string, delta: number) {
@@ -70,8 +73,9 @@ export default function Storefront() {
           <span className="tree-emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 49V25M32 31 21 21M32 34 44 22M32 26 31 12M32 39 20 36M32 41 45 35M32 49 25 56M32 49 39 56M32 49 32 59" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><path d="M31 13c-8-8-16-2-12 5-8 1-7 11 2 11M33 13c8-8 16-2 12 5 8 1 7 11-2 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg></span>
           <span><strong>MIZIZI</strong><small>KENYA · WHERE HERITAGE MEETS CHAMPIONS</small></span>
         </a>
-        <nav className="store-nav"><a className="nav-current" href="/shop">Shop</a><a href="/#about">Our roots</a><a href="/#contact">Contact</a></nav>
-        <div className="store-tools"><a className="admin-link" href="/admin/login">Admin</a><button className="cart-trigger" onClick={() => setCartOpen(true)} aria-label="Open shopping bag"><span>Bag</span><b>{cartCount}</b></button></div>
+        <button className="mobile-nav-toggle" onClick={() => setMobileNavOpen(v => !v)} aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileNavOpen}>{mobileNavOpen ? <X size={19}/> : <Menu size={19}/>}</button>
+        <nav className={"store-nav liquid-nav" + (mobileNavOpen ? " is-open" : "")}><a className="nav-current" href="/shop" onClick={() => setMobileNavOpen(false)}>Shop</a><a href="/#about" onClick={() => setMobileNavOpen(false)}>Our roots</a><a href="/#contact" onClick={() => setMobileNavOpen(false)}>Contact</a></nav>
+        <div className="store-tools"><a className="admin-link" href="/admin/login">Admin <ArrowUpRight size={12}/></a></div>
       </header>
 
       <section className="shop-intro">
@@ -82,11 +86,10 @@ export default function Storefront() {
           <div className="shop-intro-shade" />
         </div>
         <div className="shop-intro-copy"><span className="shop-kicker">THE MIZIZI COLLECTION</span><h1>Find your next<br/><i>conversation piece.</i></h1><p>Artful objects, thoughtful gifts and heritage-led design. Discover pieces selected to bring character into your home.</p></div>
-        <div className="shop-intro-art"><div className="art-orbit"></div><span>CRAFTED WITH MEANING</span><strong>MADE TO<br/>BE KEPT.</strong></div>
       </section>
 
       <section className="catalogue" id="collection">
-        <div className="catalogue-heading"><div><span className="shop-kicker">SHOP THE COLLECTION</span><h2>Objects worth keeping</h2></div><label className="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search the collection" aria-label="Search products"/></label></div>
+        <div className="catalogue-heading"><div><span className="shop-kicker">SHOP THE COLLECTION</span><h2>Objects worth keeping</h2></div><label className="search-box"><Search aria-hidden="true" size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search the collection" aria-label="Search products"/></label></div>
         <div className="catalogue-controls"><div className="category-tabs"><button className={activeCategory === "all" ? "active" : ""} onClick={() => setActiveCategory("all")}>All pieces</button>{categories.map(c => <button key={c.id} className={activeCategory === c.slug ? "active" : ""} onClick={() => setActiveCategory(c.slug)}>{c.name}</button>)}</div><span className="result-count">{loading ? "Loading collection…" : `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}`}</span></div>
 
         {error && <div className="catalogue-message">{error}</div>}
@@ -113,6 +116,7 @@ export default function Storefront() {
       <section className="store-promise" id="about"><span>THE MIZIZI POINT OF VIEW</span><p>Rooted in heritage. Selected for the way we live now.</p><a href="/#contact">Discover the Mizizi story ↗</a></section>
       <footer className="store-footer" id="contact"><a className="footer-brand" href="/">MIZIZI KENYA</a><span>WHERE HERITAGE MEETS CHAMPIONS</span><span>© {new Date().getFullYear()} MIZIZI KENYA</span></footer>
 
+      <button className={"floating-cart" + (cartCount > 0 ? " has-items" : "")} onClick={() => setCartOpen(true)} aria-label={"Open shopping bag, " + cartCount + " items"}><span className="floating-cart-icon"><ShoppingBag size={19} strokeWidth={1.8}/><i>{cartCount}</i></span><span className="floating-cart-copy"><strong>Your bag</strong><small>{cartCount ? money(cartTotal) : "Discover the collection"}</small></span><ArrowUpRight size={16}/></button>
       {cartOpen && <div className="cart-backdrop" onClick={() => setCartOpen(false)}><aside className="cart-panel" onClick={e => e.stopPropagation()}><div className="cart-head"><div><span className="shop-kicker">YOUR SELECTION</span><h2>Shopping bag ({cartCount})</h2></div><button onClick={() => setCartOpen(false)} aria-label="Close bag">×</button></div>{cartItems.length === 0 ? <div className="cart-empty">Your bag is waiting for something special.</div> : <><div className="cart-lines">{cartItems.map(p => <div className="cart-line" key={p.id}><div><strong>{p.name}</strong><small>KSh {Number(p.price_kes).toLocaleString("en-KE")}</small></div><div className="quantity-control"><button onClick={() => changeQty(p.id,-1)} aria-label="Remove one">−</button><span>{cart[p.id]}</span><button onClick={() => changeQty(p.id,1)} aria-label="Add one">+</button></div></div>)}</div><div className="cart-total"><span>Subtotal</span><strong>KSh {cartTotal.toLocaleString("en-KE")}</strong></div><p className="cart-note">Delivery is arranged with you after checkout.</p><button className="checkout-button" disabled>M-Pesa checkout is being connected</button></>}</aside></div>}
     </main>
   );
