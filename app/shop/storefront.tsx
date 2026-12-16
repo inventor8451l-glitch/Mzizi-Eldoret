@@ -6,9 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 type Product = {
   id: string; name: string; slug: string; short_description: string | null;
   price_kes: number; compare_at_price_kes: number | null; is_featured: boolean;
-  categories: { name: string; slug: string } | null;
+  categories: { name: string; slug: string }[] | null;
   product_images: { storage_path: string; alt_text: string | null; sort_order: number }[];
-  inventory: { quantity_on_hand: number } | null;
+  inventory: { quantity_on_hand: number }[] | null;
 };
 type Category = { id: string; name: string; slug: string };
 
@@ -44,7 +44,7 @@ export default function Storefront() {
   }, [cart]);
 
   const filtered = useMemo(() => products.filter((p) => {
-    const matchesCategory = activeCategory === "all" || p.categories?.slug === activeCategory;
+    const matchesCategory = activeCategory === "all" || p.categories?.[0]?.slug === activeCategory;
     const term = search.trim().toLowerCase();
     return matchesCategory && (!term || p.name.toLowerCase().includes(term) || (p.short_description ?? "").toLowerCase().includes(term));
   }), [products, activeCategory, search]);
@@ -89,7 +89,7 @@ export default function Storefront() {
         <div className="product-grid">{filtered.map((p, index) => {
           const photo = [...(p.product_images ?? [])].sort((a,b) => a.sort_order-b.sort_order)[0];
           const src = imageUrl(photo?.storage_path);
-          const stock = p.inventory?.quantity_on_hand ?? 0;
+          const stock = p.inventory?.[0]?.quantity_on_hand ?? 0;
           return <article className="product-card" key={p.id}>
             <a className="product-photo" href={`/product/${p.slug}`}>
               {src ? <img src={src} alt={photo?.alt_text || p.name}/> : <div className="product-no-photo"><span>MIZIZI</span><small>OBJECTS WITH ROOTS</small></div>}
@@ -97,7 +97,7 @@ export default function Storefront() {
               {stock < 1 && <span className="stock-badge">SOLD OUT</span>}
               <span className="quick-view">VIEW PIECE ↗</span>
             </a>
-            <div className="product-meta"><div><span className="product-category">{p.categories?.name ?? "MIZIZI COLLECTION"}</span><h3>{p.name}</h3></div><strong>KSh {Number(p.price_kes).toLocaleString("en-KE")}</strong></div>
+            <div className="product-meta"><div><span className="product-category">{p.categories?.[0]?.name ?? "MIZIZI COLLECTION"}</span><h3>{p.name}</h3></div><strong>KSh {Number(p.price_kes).toLocaleString("en-KE")}</strong></div>
             {p.short_description && <p className="product-description">{p.short_description}</p>}
             <button className="add-to-bag" disabled={stock < 1} onClick={() => { changeQty(p.id, 1); setCartOpen(true); }}>{stock < 1 ? "Currently unavailable" : "Add to bag  +"}</button>
           </article>;
