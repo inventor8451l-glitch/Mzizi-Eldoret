@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Mizizi Kenya | Where Heritage Meets Champions",
+  title: "Mizizi Kenya | Shop African Art, Craft & Design",
   description:
-    "Discover thoughtfully selected African art, handcrafted décor and heritage-inspired pieces at Mizizi Kenya.",
+    "Shop distinctive African art, heritage-inspired décor, thoughtful gifts and crafted objects at Mizizi Kenya.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
