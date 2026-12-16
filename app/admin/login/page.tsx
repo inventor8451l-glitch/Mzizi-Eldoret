@@ -10,7 +10,9 @@ export default function AdminLogin() {
   async function submit(e:FormEvent<HTMLFormElement>){
     e.preventDefault(); setBusy(true); setMessage("");
     const supabase=createClient();
-    const {data,error}=await supabase.auth.signInWithPassword({email:`${username.trim().toLowerCase()}@admin.mizizi.local`,password});
+    const normalizedUsername=username.trim().toLowerCase();
+    const loginEmail=normalizedUsername==="mzizi"?"mzizi@gmail.com":`${normalizedUsername}@admin.mizizi.local`;
+    const {data,error}=await supabase.auth.signInWithPassword({email:loginEmail,password});
     if(error){setMessage("Those login details were not recognised.");setBusy(false);return;}
     if(data.user?.app_metadata?.role!=="admin"){
       await supabase.auth.signOut();setMessage("This account does not have store administrator access.");setBusy(false);return;
