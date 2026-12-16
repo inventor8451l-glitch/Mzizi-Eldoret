@@ -75,6 +75,12 @@ export default function Storefront() {
       </header>
 
       <section className="shop-intro">
+        <div className="shop-intro-media" aria-hidden="true">
+          <video className="shop-intro-video" autoPlay muted loop playsInline preload="metadata" tabIndex={-1}>
+            <source src="/mizizi-hero.mp4" type="video/mp4" />
+          </video>
+          <div className="shop-intro-shade" />
+        </div>
         <div className="shop-intro-copy"><span className="shop-kicker">THE MIZIZI COLLECTION</span><h1>Find your next<br/><i>conversation piece.</i></h1><p>Artful objects, thoughtful gifts and heritage-led design. Discover pieces selected to bring character into your home.</p></div>
         <div className="shop-intro-art"><div className="art-orbit"></div><span>CRAFTED WITH MEANING</span><strong>MADE TO<br/>BE KEPT.</strong></div>
       </section>
