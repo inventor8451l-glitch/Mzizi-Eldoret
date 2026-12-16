@@ -786,3 +786,53 @@ button,a,input{touch-action:manipulation}
   .product-card{transition:none}
   .product-card:hover{transform:none}
 }
+
+
+/* MIZIZI — consistent catalogue grid: compact cards, even when there is one item */
+.product-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(235px,1fr));
+  align-items:stretch;
+  justify-content:start;
+  gap:clamp(18px,2.1vw,28px);
+}
+.product-grid:has(>.product-card:only-child){
+  grid-template-columns:repeat(auto-fill,minmax(235px,1fr));
+  justify-content:start;
+}
+.product-card:only-child .product-photo{height:clamp(220px,25vw,310px)}
+.product-card{max-width:100%}
+.product-photo{height:clamp(210px,23vw,300px)}
+.stock-badge.stock-checking{
+  background:rgba(103,105,91,.88);
+  color:#fff;
+}
+@media(max-width:760px){
+  .product-grid,
+  .product-grid:has(>.product-card:only-child){
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+  .product-card:only-child .product-photo{height:clamp(155px,42vw,220px)}
+  .product-card{padding:7px 7px 11px;border-radius:16px}
+  .product-photo{height:clamp(155px,42vw,220px);border-radius:11px}
+  .product-photo img{border-radius:10px}
+  .product-meta{margin:10px 2px 0;gap:6px}
+  .product-meta h3{font-size:15px;line-height:1.2}
+  .product-category{font-size:7px;letter-spacing:.12em}
+  .product-meta>strong{padding:7px 9px;font-size:10px}
+  .product-description{font-size:10px;line-height:1.45}
+  .add-to-bag{padding:10px 9px;font-size:8px;letter-spacing:.06em}
+}
+@media(max-width:390px){
+  .product-grid,
+  .product-grid:has(>.product-card:only-child){
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  .product-card{padding:6px 6px 10px}
+  .product-photo,.product-card:only-child .product-photo{height:clamp(145px,43vw,175px)}
+  .product-meta>strong{font-size:9px;padding:7px 8px}
+  .product-meta h3{font-size:14px}
+  .add-to-bag{font-size:7.5px}
+}
