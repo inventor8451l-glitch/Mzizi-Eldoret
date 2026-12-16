@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { ShoppingBag, Menu, X, ArrowUpRight, Search } from "lucide-react";
 
@@ -23,6 +23,7 @@ export default function Storefront() {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const supabase = createClient();
@@ -39,6 +40,42 @@ export default function Storefront() {
       const saved = window.localStorage.getItem("mizizi-cart");
       if (saved) setCart(JSON.parse(saved) as Record<string, number>);
     } catch { /* Ignore malformed local cart data. */ }
+  }, []);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    let disposed = false;
+    const resumePlayback = () => {
+      if (disposed || document.visibilityState !== "visible") return;
+      if (video.ended) video.currentTime = 0;
+      if (video.paused) {
+        const playback = video.play();
+        if (playback) playback.catch(() => {
+          // A browser can temporarily block autoplay; later media or visibility
+          // events retry playback without affecting the storefront.
+        });
+      }
+    };
+
+    video.addEventListener("loadeddata", resumePlayback);
+    video.addEventListener("canplay", resumePlayback);
+    video.addEventListener("ended", resumePlayback);
+    document.addEventListener("visibilitychange", resumePlayback);
+    window.addEventListener("pageshow", resumePlayback);
+    window.addEventListener("focus", resumePlayback);
+    resumePlayback();
+
+    return () => {
+      disposed = true;
+      video.removeEventListener("loadeddata", resumePlayback);
+      video.removeEventListener("canplay", resumePlayback);
+      video.removeEventListener("ended", resumePlayback);
+      document.removeEventListener("visibilitychange", resumePlayback);
+      window.removeEventListener("pageshow", resumePlayback);
+      window.removeEventListener("focus", resumePlayback);
+    };
   }, []);
 
   useEffect(() => {
@@ -80,7 +117,7 @@ export default function Storefront() {
 
       <section className="shop-intro">
         <div className="shop-intro-media" aria-hidden="true">
-          <video className="shop-intro-video" autoPlay muted loop playsInline preload="metadata" tabIndex={-1}>
+          <video ref={heroVideoRef} className="shop-intro-video" autoPlay muted loop playsInline preload="auto" tabIndex={-1} aria-hidden="true">
             <source src="/mizizi-hero.mp4" type="video/mp4" />
           </video>
           <div className="shop-intro-shade" />
