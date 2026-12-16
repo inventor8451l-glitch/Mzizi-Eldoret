@@ -98,17 +98,20 @@ export default function Storefront() {
         <div className="product-grid">{filtered.map((p, index) => {
           const photo = [...(p.product_images ?? [])].sort((a,b) => a.sort_order-b.sort_order)[0];
           const src = imageUrl(photo?.storage_path);
-          const stock = p.inventory?.[0]?.quantity_on_hand ?? 0;
+          const stock = p.inventory?.[0]?.quantity_on_hand;
+          const isSoldOut = typeof stock === "number" && stock <= 0;
+          const stockUnknown = typeof stock !== "number";
           return <article className="product-card" key={p.id}>
             <a className="product-photo" href={`/product/${p.slug}`}>
               {src ? <img src={src} alt={photo?.alt_text || p.name}/> : <div className="product-no-photo"><span>MIZIZI</span><small>OBJECTS WITH ROOTS</small></div>}
               {p.is_featured && <span className="product-badge">FEATURED</span>}
-              {stock < 1 && <span className="stock-badge">SOLD OUT</span>}
+              {isSoldOut && <span className="stock-badge">SOLD OUT</span>}
+              {stockUnknown && <span className="stock-badge stock-checking">STOCK CHECK</span>}
               <span className="quick-view">VIEW PIECE ↗</span>
             </a>
             <div className="product-meta"><div><span className="product-category">{p.categories?.[0]?.name ?? "MIZIZI COLLECTION"}</span><h3>{p.name}</h3></div><strong>KSh {Number(p.price_kes).toLocaleString("en-KE")}</strong></div>
             {p.short_description && <p className="product-description">{p.short_description}</p>}
-            <button className="add-to-bag" disabled={stock < 1} onClick={() => { changeQty(p.id, 1); setCartOpen(true); }}>{stock < 1 ? "Currently unavailable" : "Add to bag  +"}</button>
+            <button className="add-to-bag" disabled={isSoldOut || stockUnknown} onClick={() => { changeQty(p.id, 1); setCartOpen(true); }}>{isSoldOut ? "Currently unavailable" : stockUnknown ? "Stock being confirmed" : "Add to bag  +"}</button>
           </article>;
         })}</div>
       </section>
